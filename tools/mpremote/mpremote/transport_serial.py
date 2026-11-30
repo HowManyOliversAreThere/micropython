@@ -45,6 +45,30 @@ from .transport import TransportError, TransportExecError, Transport
 
 VID_SILICON_LABS = 0x10C4
 
+# Entry point group through which installed packages add pyserial URL schemes.
+# Each entry point's value names a package holding pyserial "protocol_<scheme>"
+# modules, so "mpremote connect <scheme>://..." reaches a device that is not a
+# serial port (a MIDI port, for example) without mpremote depending on it.
+URL_HANDLER_GROUP = "mpremote.serial_url_handlers"
+
+
+def _add_url_handlers():
+    try:
+        from importlib.metadata import entry_points
+    except ImportError:
+        return
+    try:
+        eps = entry_points(group=URL_HANDLER_GROUP)
+    except TypeError:
+        # Python 3.8 and 3.9: entry_points() returns a dict of groups.
+        eps = entry_points().get(URL_HANDLER_GROUP, ())
+    for ep in eps:
+        if ep.value not in serial.protocol_handler_packages:
+            serial.protocol_handler_packages.append(ep.value)
+
+
+_add_url_handlers()
+
 
 class SerialTransport(Transport):
     fs_hook_mount = "/remote"  # MUST match the mount point in fs_hook_code

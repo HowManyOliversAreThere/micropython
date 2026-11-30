@@ -103,7 +103,22 @@ The full list of supported commands are:
     from the ``connect list`` command output
   - ``rfc2217://<host>:<port>``: connect to the device using serial over TCP
     (e.g. a networked serial port based on RFC2217)
+  - ``<scheme>://...``: any other pyserial URL, including schemes added by
+    installed packages (see below)
   - any valid device name/path, to connect to that device
+
+  **Note:** A package can add URL schemes for devices that are not serial
+  ports by registering pyserial ``protocol_<scheme>`` modules under the
+  ``mpremote.serial_url_handlers`` entry point group, with the package that
+  holds them as the entry point's value. For example, a package declaring
+
+  .. code-block:: toml
+
+      [project.entry-points."mpremote.serial_url_handlers"]
+      midi = "mpremote_midi"
+
+  and providing ``mpremote_midi/protocol_midi.py`` lets
+  ``mpremote connect midi://<port name>`` reach the device through it.
 
   **Note:** Instead of using the ``connect`` command, there are several
   :ref:`pre-defined shortcuts <mpremote_shortcuts>` for common device paths. For
